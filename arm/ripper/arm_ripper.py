@@ -12,7 +12,7 @@ from pathlib import Path
 if find_spec("arm") is None:
     sys.path.append(str(Path(__file__).parents[2]))
 
-from arm.ripper import utils, makemkv, handbrake, ffmpeg  # noqa E402
+from arm.ripper import utils, opticrip, handbrake, ffmpeg  # noqa E402
 from arm.ui import app, db, constants  # noqa E402
 from arm.models.job import JobState  # noqa E402
 
@@ -47,33 +47,33 @@ def rip_visual_media(have_dupes, job, logfile, protection):
     utils.save_disc_poster(final_directory, job)
 
     logging.info(f"Processing files to: {transcode_out_path}")
-    makemkv_out_path = None
+    opticrip_out_path = None
     transcode_in_path = str(job.devpath)
-    # Do we need to use MakeMKV - Blu-rays, protected dvd's, and dvd with mainfeature off
-    use_make_mkv = rip_with_mkv(job, protection)
-    logging.debug(f"Using MakeMKV: [{use_make_mkv}]")
-    if use_make_mkv:
-        logging.info("************* Ripping disc with MakeMKV *************")
-        # Run MakeMKV and get path to output
+    # Do we need to use OpticRip - Blu-rays, protected dvd's, and dvd with mainfeature off
+    use_opticrip = rip_with_mkv(job, protection)
+    logging.debug(f"Using OpticRip: [{use_opticrip}]")
+    if use_opticrip:
+        logging.info("************* Ripping disc with OpticRip *************")
+        # Run OpticRip and get path to output
         job.status = JobState.VIDEO_RIPPING.value
         db.session.commit()
         try:
-            makemkv_out_path = makemkv.makemkv(job)
-        except Exception as mkv_error:  # noqa: E722
-            raise utils.RipperException("Error while running MakeMKV") from mkv_error
+            opticrip_out_path = opticrip.rip(job)
+        except Exception as rip_error:  # noqa: E722
+            raise utils.RipperException("Error while running OpticRip") from rip_error
 
         if job.config.NOTIFY_RIP:
             utils.notify(job, constants.NOTIFY_TITLE, f"{job.title} rip complete. Starting transcode. ")
-        logging.info("************* Ripping with MakeMKV completed *************")
-        # point HB/FFMPEG to the path MakeMKV ripped to
-        transcode_in_path = makemkv_out_path
+        logging.info("************* Ripping with OpticRip completed *************")
+        # point HB/FFMPEG to the path OpticRip ripped to
+        transcode_in_path = opticrip_out_path
     # Begin transcoding section - only transcode if skip_transcode is false
     start_transcode(job, logfile, transcode_in_path, transcode_out_path, protection)
 
     # --------------- POST PROCESSING ---------------
-    # If ripped with MakeMKV remove the 'out' folder and set the raw as the output
-    logging.debug(f"Transcode status: [{job.config.SKIP_TRANSCODE}] and MakeMKV Status: [{use_make_mkv}]")
-    if job.config.SKIP_TRANSCODE and use_make_mkv:
+    # If ripped with OpticRip remove the 'out' folder and set the raw as the output
+    logging.debug(f"Transcode status: [{job.config.SKIP_TRANSCODE}] and OpticRip Status: [{use_opticrip}]")
+    if job.config.SKIP_TRANSCODE and use_opticrip:
         utils.delete_raw_files([transcode_out_path])
         transcode_out_path = transcode_in_path
 
@@ -96,7 +96,7 @@ def rip_visual_media(have_dupes, job, logfile, protection):
     # Set permissions if arm.yaml requires it
     utils.set_permissions(final_directory)
     # If set in the arm.yaml remove the raw files
-    utils.delete_raw_files([transcode_in_path, transcode_out_path, makemkv_out_path])
+    utils.delete_raw_files([transcode_in_path, transcode_out_path, opticrip_out_path])
     # report errors if any
     notify_exit(job)
     logging.info("************* ARM processing complete *************")
@@ -106,7 +106,7 @@ def start_transcode(job, logfile, raw_in_path, transcode_out_path, protection):
     """
     This checks if transcoding is enabled for the job and then passes it off to the correct
     transcoding function, first if handbrake or ffmpegshould be used, then how it should be ripped\n
-    :param raw_in_path: HandBrake in path (makeMKV_out_path|/dev/sr0)
+    :param raw_in_path: HandBrake in path (opticrip_out_path|/dev/sr0)
     :param transcode_out_path: Path HandBrake should put the files (transcode_path)
     :param job: Current job
     :param logfile: Current logfile
@@ -189,8 +189,8 @@ def move_files_post(transcode_out_path, job):
     """
     Logic for moving files post transcoding\n
     if series move all to 1 folder\n
-    if movie check what source we got them from, for MakeMKV use skip_transcode_movie, so we can check filesize\n
-    :param transcode_out_path: This should either be the RAW_PATH from MakeMKV, /dev/srX or TRANSCODE_PATH
+    if movie check what source we got them from, for OpticRip use skip_transcode_movie, so we can check filesize\n
+    :param transcode_out_path: This should either be the RAW_PATH from OpticRip, /dev/srX or TRANSCODE_PATH
     :param job: current job
     :return: None
     """
@@ -203,8 +203,8 @@ def move_files_post(transcode_out_path, job):
             if tracks.count() == 1:
                 utils.move_files(transcode_out_path, track.filename, job, True)
             else:
-                # If source is MakeMKV we know the mainfeature will be wrong let skip_transcode_movie handle it
-                if track.source == "MakeMKV":
+                # If we ripped the titles we know the mainfeature will be wrong let skip_transcode_movie handle it
+                if track.source in ("MakeMKV", "OpticRip"):
                     skip_transcode_movie(os.listdir(transcode_out_path), job, transcode_out_path)
                     break
                 # If HandBrake was used we can pass track.main_feature
@@ -213,7 +213,7 @@ def move_files_post(transcode_out_path, job):
 
 def rip_with_mkv(current_job, protection=0):
     """
-    Test to check if title was or should be ripped by MakeMKV\n
+    Test to check if title was or should be ripped by OpticRip\n
     :param current_job: current job
     :param protection: If the disc have 99 track protection
     :return: Bool
