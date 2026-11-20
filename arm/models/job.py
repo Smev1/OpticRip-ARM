@@ -70,11 +70,11 @@ class JobState(str, enum.Enum):
 
     # Video Ripping States
     VIDEO_RIPPING = "ripping"
-    """Indicate that makemkv is ripping."""
+    """Indicate that OpticRip is ripping."""
     VIDEO_WAITING = "waiting"
     """Indicate that the job waits for user input or for the next queue slot."""
     VIDEO_INFO = "info"
-    """Indicate that the job calls makemkv info"""
+    """Indicate that the job is inspecting the disc"""
 
     # Audio ripping states
     AUDIO_RIPPING = "ripping"

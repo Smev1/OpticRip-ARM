@@ -15,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+import arm.config.config as cfg
 from arm.models.job import JobState
 from arm.ripper import utils
 from arm.ripper.utils import notify
@@ -39,6 +40,9 @@ PROGRESS_MAX = 65536
 
 MANUAL_WAIT_MINUTES = 30
 """How long manual mode waits for the user to tick tracks"""
+
+DECRYPT_ENV = ("OPTICRIP_DVDCSS", "OPTICRIP_LIBAACS", "OPTICRIP_LIBBDPLUS", "OPTICRIP_AACS_KEYDB")
+"""arm.yaml keys passed to OpticRip; empty values mean the system libraries."""
 
 
 class OpticRipError(RuntimeError):
@@ -123,6 +127,10 @@ def rip(job):
 def build_engine(progress):
     """Build an engine whose progress and messages land in ARM's log."""
     os.environ.setdefault("OPTICRIP_DATA_DIR", str(Path.home() / ".opticrip"))
+    for key in DECRYPT_ENV:
+        value = str(cfg.arm_config.get(key) or "").strip()
+        if value:
+            os.environ[key] = value
     engine = Engine(NullWriter(), settings=Settings(), profile=builtin_default())
     engine.on_progress = progress.progress
     engine.event_sink = log_event
@@ -159,7 +167,7 @@ def store_tracks(job, disc):
 
 
 def save(engine, job, rawpath, disc, progress):
-    """Choose titles the way MakeMKV was driven, then save them."""
+    """Choose titles the way ARM expects, then save them."""
     mode = utils.get_drive_mode(job.devpath)
     logging.info(f"Job running in {mode} mode")
     if job.config.MAINFEATURE:
@@ -184,7 +192,7 @@ def save(engine, job, rawpath, disc, progress):
 
 
 def mainfeature(disc):
-    """The title MakeMKV/ARM treated as the main feature."""
+    """The title ARM treats as the main feature."""
     return max(disc.titles, key=lambda title: (title.chapter_count, title.size_bytes, -title.index))
 
 
@@ -192,7 +200,9 @@ def auto_titles(job, disc):
     """Apply ARM's minimum/maximum length filter to the disc's titles."""
     minimum = int(job.config.MINLENGTH)
     maximum = int(job.config.MAXLENGTH)
+    tracks = track_map(job)
     chosen = []
+    changed = False
     for title in disc.titles:
         length = int(title.duration)
         keep = minimum <= length <= maximum
@@ -204,24 +214,26 @@ def auto_titles(job, disc):
                          f"is greater than maximum length ({maximum}).  Skipping")
         if keep:
             chosen.append(title)
-        set_track_process(job, title.index, keep)
+        if title.index in tracks and tracks[title.index].process != keep:
+            tracks[title.index].process = keep
+            changed = True
+    if changed:
+        db.session.commit()
     return chosen
 
 
 def selected_titles(job, disc):
     """Manual mode: honour the tracks the user ticked in the UI."""
-    chosen = []
-    for title in disc.titles:
-        track = track_for(job, title.index)
-        if track is not None and track.process:
-            chosen.append(title)
-    return chosen
+    tracks = track_map(job)
+    return [title for title in disc.titles
+            if title.index in tracks and tracks[title.index].process]
 
 
 def save_titles(engine, job, rawpath, titles, progress):
     """Save each title, keeping Track filenames in step with the real output."""
     saved = 0
     total = len(titles)
+    tracks = track_map(job)
     for number, title in enumerate(titles, 1):
         progress.stage(number, total, f"Saving title {number} of {total}")
         logging.info(f"Processing title {number} of {total}. Length is {int(title.duration)} seconds.")
@@ -230,10 +242,10 @@ def save_titles(engine, job, rawpath, titles, progress):
             logging.error(f"OpticRip failed to save title #{title.index}")
             continue
         saved += 1
-        track = track_for(job, title.index)
-        if track is not None:
-            track.filename = output.name
-            db.session.commit()
+        if title.index in tracks:
+            tracks[title.index].filename = output.name
+    if saved:
+        db.session.commit()
     if saved == 0:
         raise OpticRipError("OpticRip did not save any titles")
     if saved < total:
@@ -248,17 +260,9 @@ def backup(engine, rawpath, disc):
         raise OpticRipError(f"OpticRip backup failed with code {code}")
 
 
-def track_for(job, track_number):
-    """Find the Track row for a title."""
-    return job.tracks.filter_by(track_number=track_number).first()
-
-
-def set_track_process(job, track_number, process):
-    """Mirror OpticRip's title choice onto the Track row the UI edits."""
-    track = track_for(job, track_number)
-    if track is not None and track.process != process:
-        track.process = process
-        db.session.commit()
+def track_map(job):
+    """Track rows keyed by title number, so a rip never queries per title."""
+    return {track.track_number: track for track in job.tracks}
 
 
 def setup_rawpath(job):

@@ -50,7 +50,7 @@ def rip_visual_media(have_dupes, job, logfile, protection):
     opticrip_out_path = None
     transcode_in_path = str(job.devpath)
     # Do we need to use OpticRip - Blu-rays, protected dvd's, and dvd with mainfeature off
-    use_opticrip = rip_with_mkv(job, protection)
+    use_opticrip = rip_with_opticrip(job, protection)
     logging.debug(f"Using OpticRip: [{use_opticrip}]")
     if use_opticrip:
         logging.info("************* Ripping disc with OpticRip *************")
@@ -122,8 +122,8 @@ def start_transcode(job, logfile, raw_in_path, transcode_out_path, protection):
     # Use FFMPEG or HandBrake depending on arm.yaml setting
     if job.config.USE_FFMPEG:
         logging.info("************* Starting Transcode With FFMPEG *************")
-        # If it was ripped with MakeMKV or we are doing a mkv rip then run the ffmpeg_mkv function
-        if rip_with_mkv(job, protection) and job.config.RIPMETHOD == "mkv":
+        # If it was ripped with OpticRip or we are doing a mkv rip then run the ffmpeg_mkv function
+        if rip_with_opticrip(job, protection) and job.config.RIPMETHOD == "mkv":
             logging.debug(f"ffmpeg_mkv: {raw_in_path}, {transcode_out_path}")
             ffmpeg.ffmpeg_mkv(raw_in_path, transcode_out_path, job)
         # Otherwise if it is a movie and mainfeature is enabled then run ffmpeg_main_feature
@@ -143,8 +143,8 @@ def start_transcode(job, logfile, raw_in_path, transcode_out_path, protection):
 
     elif not job.config.USE_FFMPEG:
         logging.info("************* Starting Transcode With HandBrake *************")
-        # If it was ripped with MakeMKV or we are doing a mkv rip then run the handbrake_mkv function
-        if rip_with_mkv(job, protection) and job.config.RIPMETHOD == "mkv":
+        # If it was ripped with OpticRip or we are doing a mkv rip then run the handbrake_mkv function
+        if rip_with_opticrip(job, protection) and job.config.RIPMETHOD == "mkv":
             logging.debug(f"handbrake_mkv: {raw_in_path}, {transcode_out_path}, {logfile}")
             handbrake.handbrake_mkv(raw_in_path, transcode_out_path, logfile, job)
         # Otherwise if it is a movie and mainfeature is enabled then run handbrake_main_feature
@@ -211,7 +211,7 @@ def move_files_post(transcode_out_path, job):
                 utils.move_files(transcode_out_path, track.filename, job, track.main_feature)
 
 
-def rip_with_mkv(current_job, protection=0):
+def rip_with_opticrip(current_job, protection=0):
     """
     Test to check if title was or should be ripped by OpticRip\n
     :param current_job: current job
@@ -228,7 +228,7 @@ def rip_with_mkv(current_job, protection=0):
     # Rip dvds with skip transcode
     if current_job.disctype == "dvd" and current_job.config.SKIP_TRANSCODE:
         mkv_ripped = True
-    # If dvd has 99 protection force MakeMKV to be used
+    # If dvd has 99 protection force OpticRip to be used
     if protection and current_job.disctype == "dvd":
         mkv_ripped = True
     # if backup_dvd, always use mkv

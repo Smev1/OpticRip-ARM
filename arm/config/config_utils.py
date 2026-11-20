@@ -12,7 +12,7 @@ def arm_yaml_check_groups(comments, key):
     comment_groups = {'COMPLETED_PATH': "\n" + comments['ARM_CFG_GROUPS']['DIR_SETUP'],
                       'WEBSERVER_IP': "\n" + comments['ARM_CFG_GROUPS']['WEB_SERVER'],
                       'SET_MEDIA_PERMISSIONS': "\n" + comments['ARM_CFG_GROUPS']['FILE_PERMS'],
-                      'RIPMETHOD': "\n" + comments['ARM_CFG_GROUPS']['MAKE_MKV'],
+                      'RIPMETHOD': "\n" + comments['ARM_CFG_GROUPS']['OPTICRIP'],
                       'HB_PRESET_DVD': "\n" + comments['ARM_CFG_GROUPS']['HANDBRAKE'],
                       'EMBY_REFRESH': "\n" + comments['ARM_CFG_GROUPS']['EMBY']
                                       + "\n" + comments['ARM_CFG_GROUPS']['EMBY_ADDITIONAL'],

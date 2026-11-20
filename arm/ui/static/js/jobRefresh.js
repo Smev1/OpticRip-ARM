@@ -125,7 +125,7 @@ function checkTranscodeStatus(job) {
     if (job.status === "transcoding") {
         status = true;
     }
-    // MakeMKV has the disc and should be outputting stage and eta
+    // OpticRip has the disc and should be outputting stage and eta
     if (job.status === "ripping" && job.stage !== "" && job.progress) {
         status = true;
     }

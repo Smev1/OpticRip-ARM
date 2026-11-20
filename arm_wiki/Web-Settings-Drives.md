@@ -119,7 +119,7 @@ eject such a drive unless you abandon the associated job.
 
 If a drive was previously found on the system but not with the last scan, it is
 marked as stale and its mount point is cleared. It's job associations will stay
-as long as you delete it. If a drive has an associated MakeMKV job, its status
+as long as you delete it. If a drive has an associated rip job, its status
 update is likely blocked. It will keep the current state until the job is
 released and the drive is visible again to the system.
 

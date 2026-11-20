@@ -24,7 +24,7 @@ one must first make full and unrestricted access to the optical drives and optio
 (if Hardware Encoding is desired) to the environment before running this installation script.
 
 > [!NOTE]
-> The Script builds a MakeMKV and HandBrake on your system.  
+> The Script builds HandBrake and installs the decryption libraries on your system.  
 > Building these applications is a processor intensive endeavour and may take a while complete, depending on your system.
 
 ## Installing A.R.M.
@@ -85,8 +85,8 @@ complete the installation of A.R.M. Please run apt install sudo -y as root.
 * 207 – The script was called with the `[-p {PortNumber}]` option, but the supplied port was not between 1024 and 65535
 * 208 – The script was called with an unknown option and exited.
 * 209 – The script found that /opt/arm directory existed, but the user declined to allow the script to delete it and 
-proceed with a fresh installation of A.R.M. The script exited without installing A.R.M., but having installed MakeMKV 
-and all of the Debian packages that are prerequisites.
+proceed with a fresh installation of A.R.M. The script exited without installing A.R.M., but having installed 
+all of the Debian packages that are prerequisites.
 * 211 – The script was called with the `[-f {ForkName}]` option, but the script could not confirm the existence of the 
 fork. It looked for it on GitHub at: https://github.com/{ForkName}/automatic-ripping-machine
 * 212 – The script was called with the `[-t {TagName}]` option, but the script could not confirm the existence of the 
@@ -101,7 +101,7 @@ The Automatic Installation Script completes the following tasks.
 3. Checks that the script is run with necessary privileges (sudo or as root)
 4. Checks that the “sudo” package is installed.
 5. Install the following packages
-    1. `curl` (necessary to download MakeMKV)
+    1. `curl` (necessary to download A.R.M.)
     2. `git` (necessary to download A.R.M.)
     3. `wget` (necessary to download A.R.M.)
     4. `lsb-release` (necessary to confirm which Linux distribution the script is running on)
@@ -115,20 +115,8 @@ and are accessible.
 10. Checks for the presence of the arm user. If the arm user is present, give the user the option to change its password. 
 If it is not present and the user declines to set a password the default password of ‘1234’ is set. 
 It is recommended that this password be changed.
-11. Installs the latest version of MakeMKV
-    1. Installs the Debian packages necessary to build MakeMKV;
-       1. `build-essential`
-       2. `pkg-config`
-       3. `libc6-dev`
-       4. `libssl-dev`
-       5. `libexpat1-dev`
-       6. `libavcodec-dev`
-       7. `libgl1-mesa-dev`
-       8. `qtbase5-dev`
-       9. `zlib1g-dev`
-    2. Downloads the latest version of MakeMKV to `~arm/MakeMKVBuildFiles/{MakeMKVVersionNumber}/`
-    Where ~arm is the home directory of the arm user.
-    3. Extracts and builds MakeMKV, accepts the MakeMKV Eula
+11. Installs the decryption libraries used when ripping: `libdvdcss2` (via `libdvd-pkg`), `libaacs0` and
+`libbdplus0`. AACS Blu-rays need a `KEYDB.cfg`, which the script does not download.
 12. Install the A.R.M. Prerequisite Debian packages.
     1. `abcde`
     2. `at`

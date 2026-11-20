@@ -3,13 +3,12 @@ Save this file as **uninstall_arm.sh**
 
 ```
 sudo apt-get purge git -y
-sudo add-apt-repository -r -y ppa:heyarje/makemkv-beta
 sudo add-apt-repository -r -y ppa:stebbins/handbrake-releases
 sudo add-apt-repository -r -y ppa:mc3man/xerus-media
 sudo add-apt-repository -r -y ppa:mc3man/bionic-prop
 sudo add-apt-repository -r -y ppa:mc3man/focal6
 sudo apt update -y && \
-sudo apt purge makemkv-bin makemkv-oss -y && \
+sudo apt purge libaacs0 libbdplus0 -y && \
 sudo apt purge handbrake-cli libavcodec-extra -y && \
 sudo apt purge abcde flac imagemagick glyrc cdparanoia -y && \
 sudo apt purge at -y && \

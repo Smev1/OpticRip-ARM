@@ -43,7 +43,7 @@ printf "# Fix issue with DVD tray being autoclosed after rip is complete\ndev.cd
   ```
   cat /home/arm/logs/John_Wick.log | grep ARM:
   ```  
-    This will filter out the MakeMKV and HandBrake entries and only output the ARM log entries.
+    This will filter out the OpticRip and HandBrake entries and only output the ARM log entries.
   - You can change the verbosity in the arm.yaml file.  DEBUG will give you more information about what ARM is trying to do.  Note: please run a rip in DEBUG mode if you want to post to an issue for assistance.  
   - Ideally, if you are going to post a log for help, please delete the log file, and re-run the disc in DEBUG mode.  This ensures we get the most information possible and don't have to parse the file for multiple rips.
 

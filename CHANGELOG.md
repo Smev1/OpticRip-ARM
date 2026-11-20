@@ -2,6 +2,11 @@
 
 
 ## Current pre-release v2.5.0
+  - MakeMKV is replaced by the bundled [OpticRip](https://github.com/Smev1/OpticRip) engine.
+    Rips and Blu-ray backups no longer need a MakeMKV install or beta key; decryption uses the system
+    `libdvdcss`, `libaacs` and `libbdplus` libraries, so AACS Blu-rays need a `KEYDB.cfg`.
+    UHD (AACS 2.x) discs are not supported. `MAKEMKV_PERMA_KEY`, `MKV_ARGS` and `MAX_CONCURRENT_MAKEMKVINFO`
+    are gone; `OPTICRIP_DVDCSS`, `OPTICRIP_LIBAACS`, `OPTICRIP_LIBBDPLUS` and `OPTICRIP_AACS_KEYDB` replace them.
   - Only one large item for this version.
 
     Now added the possibility for users to use [TMDB](https://developers.themoviedb.org/3/getting-started/introduction) as their metadata provider, this only works for movies at the moment. 

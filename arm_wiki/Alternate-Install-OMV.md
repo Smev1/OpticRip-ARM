@@ -18,7 +18,6 @@ sudo apt install wget
 wget https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/main/scripts/installers/DebianInstaller.sh
 sudo chmod +x DebianInstaller.sh
 sudo ./DebianInstaller.sh
-sudo chmod +x /opt/arm/scripts/update_key.sh
  ```
  ```reboot``` 
  to complete installation.

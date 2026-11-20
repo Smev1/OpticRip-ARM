@@ -80,7 +80,7 @@ def get_x_jobs(job_status):
 
 def process_logfile(logfile, job, job_results):
     """
-        Decide if we need to process HandBrake or MakeMKV
+        Decide if we need to process HandBrake or OpticRip
         :param logfile: the logfile for parsing
         :param job: the Job class
         :param job_results: the {} of
@@ -90,7 +90,7 @@ def process_logfile(logfile, job, job_results):
     if job.disctype in {"dvd", "bluray"}:
         if job.status == JobState.VIDEO_RIPPING.value:
             app.logger.debug("using mkv - " + logfile)
-            return process_makemkv_logfile(job, job_results)
+            return process_opticrip_logfile(job, job_results)
         if job.status == JobState.TRANSCODE_ACTIVE.value:
             app.logger.debug("using handbrake")
             return process_handbrake_logfile(logfile, job, job_results)
@@ -122,7 +122,7 @@ def find_last_regex_match(pattern, iterable):
     return None
 
 
-def process_makemkv_logfile(job, job_results):
+def process_opticrip_logfile(job, job_results):
     """
     Process the logfile and find current status and job progress percent\n
     :return: job_results dict
@@ -169,7 +169,7 @@ def process_makemkv_logfile(job, job_results):
         else:
             job.eta = "Unknown"
     else:
-        app.logger.debug(f"Job [{job.job_id}] MakeMKV status not defined - setting progress to 0%")
+        app.logger.debug(f"Job [{job.job_id}] OpticRip status not defined - setting progress to 0%")
         job.progress = job.progress_round = job_results['progress'] = 0
         job.eta = "Unknown"
 

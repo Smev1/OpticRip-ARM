@@ -157,7 +157,7 @@ done
 #inform the user that while this script does exist, if any bugs appear as a result of
 #it's use, the user must be able to reproduce the bug in the Docker Official Image
 #Before creating a bug report.  Take the opportunity to also mention the MIT licence
-#and to mention that MakeMKV is still in Beta.
+#and to mention the decryption libraries ARM relies on.
 #
 #Get the user to agree to the conditions of using this script before continuing.
 function UserAcceptedConditions() {
@@ -171,11 +171,8 @@ function UserAcceptedConditions() {
 ** ${NC} an official ARM docker image before opening up an Issue on GitHub.  The installation instructions for ARM using   ${RED}**
 ** ${NC} Docker can be found here: https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/docker      ${RED}**
 ** ${NC}                                                                                                                   ${RED}**
-** ${NC} ARM uses MakeMKV. As of January 2025, MakeMKV is still in Beta and free to use while in Beta.                     ${RED}**
-** ${NC} You may, optionally, purchase a licence for MakeMKV at https://makemkv.com/buy/ Once purchased, you can go into   ${RED}**
-** ${NC} the ARM settings and paste in your key.  Instructions for entering your permanent key for MakeMKV in ARM can      ${RED}**
-** ${NC} be found here: https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/MakeMKV-Info           ${RED}**
-** ${NC}                                                                                                                   ${RED}**
+** ${NC} ARM rips discs with OpticRip and decrypts them with the system libdvdcss, libaacs and libbdplus      ${RED}**
+** ${NC} libraries. AACS Blu-rays need a KEYDB.cfg, which this script does not download.                       ${RED}**
 ** ${NC} ARM is Open Source software licenced with the MIT licence:                                                        ${RED}**
 ** ${NC} https://github.com/automatic-ripping-machine/automatic-ripping-machine/blob/main/LICENSE                          ${RED}**
 ** ${NC}                                                                                                                   ${RED}**
@@ -683,66 +680,6 @@ function InstallDownloadTools () {
 }
 
 ###################################################
-#            Build & Install MakeMKV              #
-###################################################
-
-function InstallMakeMKV() {
-  InstallMakeMKVBuildEnvironment
-  BuildAndInstallMakeMKV
-}
-
-function InstallMakeMKVBuildEnvironment() {
-  apt install -y  build-essential \
-                  pkg-config \
-                  libc6-dev \
-                  libssl-dev \
-                  libexpat1-dev \
-                  libavcodec-dev \
-                  libgl1-mesa-dev \
-                  qtbase5-dev \
-                  zlib1g-dev
-}
-
-function BuildAndInstallMakeMKV() {
-  local ArmUserHomeFolder=~arm
-  local LatestMakeMKVVersion
-  local MakeMKVBuildFilesDirectory
-  local cpuCount
-
-  ArmUserHomeFolder=~arm
-  LatestMakeMKVVersion=$(curl -s https://www.makemkv.com/download/ | grep -o '[0-9.]*.txt' | sed 's/.txt//')
-  MakeMKVBuildFilesDirectory="${ArmUserHomeFolder}"/MakeMKVBuildFiles/"${LatestMakeMKVVersion}"
-  cpuCount=$(nproc --all)
-
-  mkdir -p "${MakeMKVBuildFilesDirectory}"
-  cd "${MakeMKVBuildFilesDirectory}"
-  curl -# -o makemkv-sha-"${LatestMakeMKVVersion}".txt  \
-    https://www.makemkv.com/download/makemkv-sha-"${LatestMakeMKVVersion}".txt
-  curl -# -o makemkv-bin-"${LatestMakeMKVVersion}".tar.gz \
-    https://www.makemkv.com/download/makemkv-bin-"${LatestMakeMKVVersion}".tar.gz
-  curl -# -o makemkv-oss-"${LatestMakeMKVVersion}".tar.gz \
-    https://www.makemkv.com/download/makemkv-oss-"${LatestMakeMKVVersion}".tar.gz
-  grep "makemkv-bin-${LatestMakeMKVVersion}.tar.gz" "makemkv-sha-${LatestMakeMKVVersion}.txt" | sha256sum -c
-  grep "makemkv-oss-${LatestMakeMKVVersion}.tar.gz" "makemkv-sha-${LatestMakeMKVVersion}.txt" | sha256sum -c
-  tar xzf makemkv-bin-"${LatestMakeMKVVersion}".tar.gz
-  tar xzf makemkv-oss-"${LatestMakeMKVVersion}".tar.gz
-
-  cd makemkv-oss-"${LatestMakeMKVVersion}"
-  mkdir -p ./tmp
-  ./configure >> /dev/null  2>&1
-  make -s -j"${cpuCount}"
-  make install
-
-  cd ../makemkv-bin-"${LatestMakeMKVVersion}"
-  mkdir -p ./tmp
-  echo "yes" >> ./tmp/eula_accepted
-  make -s -j"${cpuCount}"
-  make install
-
-  chown -R arm:arm "${MakeMKVBuildFilesDirectory}"
-}
-
-###################################################
 #           Build & Install HandBrake             #
 ###################################################
 
@@ -826,6 +763,8 @@ function InstallArmDependencies() {
                   glyrc \
                   imagemagick \
                   libavcodec-extra \
+                  libaacs0 \
+                  libbdplus0 \
                   libcurl4-openssl-dev \
                   libdvdcss2 \
                   libssl-dev \
@@ -1023,8 +962,6 @@ IsEligibleDistro
 ######Confirm existence of / create arm user and group
 CreateArmUserAndGroup
 
-#######Build and Install MakeMKV
-InstallMakeMKV
 
 #######Build and Install HandBrakeCLI  (The version packaged with Debian is OLD)
 InstallHandBrakeCLI

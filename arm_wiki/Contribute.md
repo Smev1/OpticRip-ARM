@@ -6,7 +6,7 @@ Thank you for contributing to the Automatic Ripping Machine.
 If you find a bug, please delete the existing log for that rip,
 change the log level to DEBUG in your arm.yaml file and then run the rip again to get a clean log for analysis.  You can drag and drop the log onto an issue comment to attach it to the issue.
 
-Also, since ARM relies on software such as a HandBrake and MakeMKV,
+Also, since ARM relies on software such as HandBrake and FFmpeg,
 try running those programs manually to see if it's an issue there.
 If you run ARM in DEBUG mode you should
 be able to see the exact call-out to each program.

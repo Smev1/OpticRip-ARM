@@ -589,7 +589,7 @@ def put_track(job, t_no, seconds, aspect, fps, mainfeature, source, filename="",
     :param str aspect: aspect ratio (ie '16:9')
     :param str fps: frames per second:str (-not a float-)
     :param bool mainfeature: If the file is identified as the mainfeature
-    :param str source: Source of information (HandBrake, MakeMKV, abcde)
+    :param str source: Source of information (HandBrake, OpticRip, abcde)
     :param str filename: filename of track
     :param int chapters: number of chapters in track
     :param int filesize: size of track in bytes

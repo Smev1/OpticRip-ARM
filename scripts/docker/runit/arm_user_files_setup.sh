@@ -59,7 +59,7 @@ chown -R arm:arm /opt/arm
 check_folder_ownership "/home/arm"
 
 # setup needed/expected dirs if not found
-SUBDIRS="media media/completed media/raw media/movies media/transcode logs logs/progress db music .MakeMKV"
+SUBDIRS="media media/completed media/raw media/movies media/transcode logs logs/progress db music .opticrip"
 for dir in $SUBDIRS ; do
   thisDir="$ARM_HOME/$dir"
   if [[ ! -d "$thisDir" ]] ; then

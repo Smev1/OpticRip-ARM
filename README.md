@@ -36,7 +36,7 @@ See: https://b3n.org/automatic-ripping-machine
   - If video (Blu-ray or DVD)
     - Retrieve title from disc or [OMDb API](http://www.omdbapi.com/) to name the folder "Movie Title (Year)" so that Plex or Emby can pick it up
     - Determine if video is Movie or TV using [OMDb API](http://www.omdbapi.com/)
-    - Rip using MakeMKV or HandBrake (can rip all features or main feature)
+    - Rip using OpticRip or HandBrake (can rip all features or main feature)
     - Eject disc and queue up Handbrake transcoding when done
     - Transcoding jobs are asynchronously batched from ripping
     - Send notifications via IFTTT, Pushbullet, Slack, Discord, and many more!

@@ -41,13 +41,12 @@ sudo passwd arm
 
 ```bash
 sudo apt-get install git lsdvd -y
-sudo add-apt-repository ppa:heyarje/makemkv-beta
 
 NumOnly=$(cut -f2 <<< `lsb_release -r`) && case $NumOnly in "16.04" ) sudo add-apt-repository ppa:mc3man/xerus-media;; "18.04" ) sudo add-apt-repository ppa:mc3man/bionic-prop;; "20.04" ) sudo add-apt-repository ppa:mc3man/focal6;; *) echo "error in finding release version";; esac
 
 sudo apt update -y && \
-sudo apt install makemkv-bin makemkv-oss -y && \
 sudo apt install handbrake-cli libavcodec-extra -y && \
+sudo apt install libaacs0 libbdplus0 -y && \
 sudo apt install abcde flac imagemagick glyrc cdparanoia -y && \
 sudo apt install at -y && \
 sudo apt install python3 python3-pip -y && \
@@ -74,7 +73,6 @@ sudo chown arm:arm arm.yaml
 sudo mkdir /etc/arm/
 sudo ln -s /opt/arm/arm.yaml /etc/arm/
 sudo chmod +x /opt/arm/scripts/arm_wrapper.sh
-sudo chmod +x /opt/arm/scripts/update_key.sh
 
 cp --no-clobber "/opt/arm/setup/.abcde.conf" "/etc/.abcde.conf"
 chown arm:arm "/etc/.abcde.conf"

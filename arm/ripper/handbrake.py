@@ -86,7 +86,7 @@ def handbrake_sleep_check(job):
     """Wait until there is a spot to transcode.
 
     If handbrake is used as a ripping utility (the source path is a device),
-    this means that the drive is blocked. If we transcode after makemkv, the
+    this means that the drive is blocked. If we transcode after a rip, the
     drive associated to the job is ejected at this point.
     """
     logging.debug("Handbrake starting.")
@@ -236,7 +236,7 @@ def handbrake_mkv(srcpath, basepath, logfile, job):
     for files in os.listdir(srcpath):
         srcpathname = os.path.join(srcpath, files)
         destfile = os.path.splitext(files)[0]
-        # MakeMKV always saves in mkv we need to update the db with the new filename
+        # OpticRip always saves in mkv we need to update the db with the new filename
         logging.debug(destfile + ".mkv")
         job_current_track = job.tracks.filter_by(filename=destfile + ".mkv")
         for track in job_current_track:

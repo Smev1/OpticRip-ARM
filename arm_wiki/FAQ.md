@@ -43,7 +43,7 @@ Change false to true
 
 To enable stacking of DVD's there are a couple of settings that must be changed
  - `RIPMETHOD: "mkv"` and `MAINFEATURE: false`
- - Rip method being set to mkv tells arm to use MakeMKV to pull the contents to disk(the raw folder), by default arm will try to transcode straight from the disc
+ - Rip method being set to mkv tells arm to use OpticRip to pull the contents to disk(the raw folder), by default arm will try to transcode straight from the disc
  - Main feature being turned off tells arm that it wants everthing from the disc and not just the main feature.
 
 The reason these aren't enabled by default is that Rip method being set to mkv can cause issues with blurays
@@ -100,7 +100,7 @@ The reason these aren't enabled by default is that Rip method being set to mkv c
   ```
   cat <logname> | grep ARM:
   ```  
-    This will filter out the MakeMKV and HandBrake entries and only output the A.R.M log entries.
+    This will filter out the OpticRip and HandBrake entries and only output the A.R.M log entries.
   - You can change the verbosity in the arm.yaml file.  DEBUG will give you more information about what A.R.M is trying to do.  Note: please run a rip in DEBUG mode if you want to post to an issue for assistance.  
   - Ideally, if you are going to post a log for help, please delete the log file, and re-run the disc in DEBUG mode.  This ensures we get the most information possible and don't have to parse the file for multiple rips.
 

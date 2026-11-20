@@ -351,7 +351,7 @@ def ffmpeg_default(src_path, base_path, job):
         src_path_name = os.path.join(src_path, file)
         dest_file = os.path.splitext(file)[0]
 
-        # MakeMKV always saves in mkv we need to update the db with the new filename
+        # OpticRip always saves in mkv we need to update the db with the new filename
         logging.debug(dest_file + ".mkv")
         job_current_track = job.tracks.filter_by(filename=dest_file + ".mkv")
         track = None
@@ -423,7 +423,7 @@ def ffmpeg_mkv(src_path, base_path, job):
     for files in os.listdir(src_path):
         src_files_path = os.path.join(src_path, files)
         dest_file = os.path.splitext(files)[0]
-        # MakeMKV always saves in mkv we need to update the db with the new filename
+        # OpticRip always saves in mkv we need to update the db with the new filename
         logging.debug(dest_file + ".mkv")
         job_current_track = job.tracks.filter_by(filename=dest_file + ".mkv")
         track = None

@@ -16,19 +16,18 @@ xxx ARM: Starting rip
 ```
 If it doesnt you udev isnt setup on the host machine.
 
-## MakeMKV cant find drives
-MakeMKV requires both drive identifiers to be passed into the container for example if `lsscsi -g` outputs
+## OpticRip cant find drives
+OpticRip reads the disc through its mount point, so the drive device must be passed into the container, for example if `lsscsi -g` outputs
 
 `cd/dvd  TEAC     DVD-ROM DV28SV   R.0C  /dev/sr0   /dev/sg5 `
 
 You will need to add 
 ```
 --device /dev/sr0
---device /dev/sg5
 ```
 to the docker run command
 
-Failing to do so may mean that the rest of ARM can find the drive but MakeMKV fails as it uses  SCSI commands to interact with the drive
+Failing to do so may mean that the rest of ARM can find the drive but OpticRip cannot mount and read it
 
 ## Docker is adding jobs but no files are created
 Check the docker to make sure both the UID and GID match to a user outside the container, and the user has write permissions to the media directory.

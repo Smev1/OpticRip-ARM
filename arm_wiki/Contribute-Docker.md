@@ -58,7 +58,6 @@
         - `/home/arm/media:/home/arm/media`
 
       - Environment Variables (Change these as needed)
-        - `MAKEMKV_APP_KEY=keygoeshere` 
         - `UID=1000`
         - `GID=1000` 
         - `PYTHONUNBUFFERED=0`

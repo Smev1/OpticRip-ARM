@@ -11,7 +11,7 @@ They include
   - UDF disc check
   - Contacting [OMdb](http://www.omdbapi.com/)/auto identify movies or series
   - HandBrake Settings (profile, arguments, and file extention)
-  - MakeMKV settings (rip method, arguments)
+  - OpticRip settings (rip method, decryption libraries and key file)
   - A manual wait time (useful for overriding the OMdb identify or disc mode)
   - Enable or disable ripping of the same disc
   - Media directory settings (identified, unidentified, raw disc files locations)

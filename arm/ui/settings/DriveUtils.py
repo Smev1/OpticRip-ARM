@@ -57,8 +57,6 @@ class DriveInformation:
 
     Besides the mount point, this information is considered static per drive.
 
-    @see arm.ripper.makemkv.Drive
-
     for pyudev fields, see `DRIVE_INFORMATION`
     """
     mount: str
@@ -229,7 +227,7 @@ def drives_update(startup=False):
     - `serial_id` is assumed persistent/unique.
     - `mount` point may change for USB devices
 
-    on system startup, clear all mdisc (MakeMKV disc index) values.
+    on system startup, clear all mdisc (legacy disc index) values.
     """
     drive_count = SystemDrives.query.count()
 

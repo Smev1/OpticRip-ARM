@@ -39,7 +39,7 @@ If you use an unsupported operating system and can't or don't want to reimage, t
   - If video (Blu-ray or DVD)
     - Retrieve title from disc or OMdb API to name the folder "movie title (year)" so that Plex or Emby can pick it up
     - Determine if video is Movie or TV using OMDb API
-    - Rip using MakeMKV or HandBrake (can rip all features or main feature)
+    - Rip using OpticRip or HandBrake (can rip all features or main feature)
     - Eject disc and queue up Handbrake transcoding when done
     - Transcoding jobs are asynchronously batched from ripping
     - Send notifications on updates via IFTTT, Pushbullet, Pushover, Discord, Slack, Telegram and many more!

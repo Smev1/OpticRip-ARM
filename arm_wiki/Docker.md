@@ -145,7 +145,7 @@ Before you run the `start_arm_container.sh` script, you must create the director
 Each volume specified in the default script is needed by A.R.M. The following is a short explanation of the purpose for each of the volumes.  Each explanation refers to the "{Path_Inside_Of_Docker_Container}" portion of each volume
 
 * `/home/arm`
-    * Is the home directory for the arm user.  This is where the different apps used by A.R.M. (HandBrake and MakeMKV) will store their settings files, It is also where A.R.M. will store its database files.
+    * Is the home directory for the arm user.  This is where the different apps used by A.R.M. (HandBrake and OpticRip) will store their settings files, It is also where A.R.M. will store its database files.
     * The default recommended is to use `/home/arm` for the "{Path_Outside_Of_Docker_Container}" of the volume definition.
 * `/home/arm/music`
     * This is where A.R.M. will store completed rips from Music CDs.  You can specify any location on your computer.
@@ -155,7 +155,7 @@ Each volume specified in the default script is needed by A.R.M. The following is
     * The default recommended is: `/home/arm/logs` for the "{Path_Outside_Of_Docker_Container}" of the volume definition.
 * `/home/arm/media`
     * This is where A.R.M. will save your completed rips from DVDs and Blu-rays as well as Data Disk ISOs. A.R.M. will create subfolders in this directory, these are;
-        * `raw` - Where A.R.M. temporarily saves the files created by MakeMKV
+        * `raw` - Where A.R.M. temporarily saves the files created by OpticRip
         * `transcode` - Where A.R.M. temporarily saves the files created by HandBrake
         * `completed` - Where A.R.M. moves the files when it completes the rip
     * It is strongly recommended that this volume has access to a large amount of fast (SSD) disk space.

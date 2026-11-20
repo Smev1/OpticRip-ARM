@@ -33,9 +33,8 @@ sudo useradd -m arm -g arm -G cdrom
 ### Set up repos and install dependencies
 
 ```bash
-sudo add-apt-repository ppa:heyarje/makemkv-beta # add repository for makemkv binary
 sudo apt update -y
-sudo apt install git python3.13-venv libcurl4-gnutls-dev gcc python3-dev libffi-dev libdiscid0 handbrake-cli eject lsdvd at makemkv-bin
+sudo apt install git python3.13-venv libcurl4-gnutls-dev gcc python3-dev libffi-dev libdiscid0 handbrake-cli eject lsdvd at libdvdcss2 libaacs0 libbdplus0
 ```
 
 ### Install and setup ARM
