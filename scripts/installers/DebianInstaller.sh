@@ -69,11 +69,12 @@ function usage() {
   local ERROR_CODE=${1}
   UsageMessage="\nDebian 12 ARM Installer Script
 
-Usage: ./Debian12Installer.sh [-f <Fork_Name>] [-t <Tag_or_Branch_Name>] [-p <Port_Number>] [-h] [-H]
+Usage: ./Debian12Installer.sh [-f <Owner_or_Repository>] [-t <Tag_or_Branch_Name>] [-p <Port_Number>] [-h] [-H]
 
--f  <Fork_Name>
-   The name of the fork or Automatic Ripping Machine to use for the installation
-   ***The Fork must be available publicly on GitHub***
+-f  <Owner_or_Repository>
+   GitHub owner (the upstream repository name is assumed) or a full owner/repository
+   for forks with a different name, e.g. \"Smev1/OpticRip-ARM\"
+   ***The repository must be available publicly on GitHub***
    Default: \"automatic-ripping-machine\"
 
 -t <Tag_or_Branch_Name>
@@ -140,6 +141,13 @@ do
     ?)  usage ${ERROR_SCRIPT_UNKNOWN_OPTION} "${OPTION}"
   esac
 done
+
+# Fork is a GitHub owner (upstream repository name assumed) or a full owner/repository.
+if [[ "${Fork}" == */* ]] ; then
+  Repository="${Fork}"
+else
+  Repository="${Fork}/automatic-ripping-machine"
+fi
 
 
 ###################################################
@@ -233,10 +241,10 @@ function RepositoryExists() {
   local GitLsRemoteOutput
   local GitLsRemoteURL
 
-  if [ "${Fork}" != "automatic-ripping-machine" ] ; then
+  if [ "${Repository}" != "automatic-ripping-machine/automatic-ripping-machine" ] ; then
     echo "Custom Fork passed to the script, testing for existence..."
     NotFound='"message": "Not Found",'
-    GitHubAPICall="https://api.github.com/repos/${Fork}/automatic-ripping-machine"
+    GitHubAPICall="https://api.github.com/repos/${Repository}"
     if [[ $(curl -s "${GitHubAPICall}" | grep -o "${NotFound}") == "${NotFound}" ]] ; then
       echo -e "${RED}The Fork ${Fork} was not found, exitring the script...${NC}\n"
       exit ${ERROR_GIT_REPO_FORK_DOES_NOT_EXIST}
@@ -245,7 +253,7 @@ function RepositoryExists() {
 
   if [ "${Tag}" != "latest" ] ; then
     echo "Custom Tag passed to the script, testing for existence"
-    GitLsRemoteURL="https://github.com/${Fork}/automatic-ripping-machine.git"
+    GitLsRemoteURL="https://github.com/${Repository}.git"
     GitLsRemoteOutput=$(git ls-remote --quiet "${GitLsRemoteURL}" "${Tag}")
     if [[ ${GitLsRemoteOutput} == "" ]] ; then
       echo -e "${RED}The Tag or Branch ${Tag} was not found, exiting the script...${NC}\n"
@@ -828,7 +836,7 @@ function DownloadArm () {
   chown -R arm:arm arm
 
   sudo -u arm git clone --recurse-submodules --branch "${Tag}" \
-    "https://github.com/${Fork}/automatic-ripping-machine"  arm
+    "https://github.com/${Repository}"  arm
 
 
   #Copy clean copies of config files to etc folder.
