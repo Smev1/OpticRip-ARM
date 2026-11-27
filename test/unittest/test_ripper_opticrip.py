@@ -76,6 +76,12 @@ class TrackMappingTests(unittest.TestCase):
         self.assertEqual([c[8] for c in calls], [5, 1])
         self.assertEqual([c[9] for c in calls], [1234, 99])
 
+    def test_dvd_frame_rate_loses_the_rational(self):
+        disc = SimpleNamespace(titles=[make_title(0, fps="29.97 (30000/1001)")])
+        with mock.patch.object(opticrip.utils, "put_track") as put_track:
+            opticrip.store_tracks(make_job(tempfile.gettempdir()), disc)
+        self.assertEqual(put_track.call_args.args[4], "29.97")
+
     def test_save_titles_records_the_real_output_name_on_its_track(self):
         tracks = [SimpleNamespace(track_number=0, filename=""), SimpleNamespace(track_number=1, filename="old.mkv")]
         engine = FakeEngine()

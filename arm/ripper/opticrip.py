@@ -11,6 +11,7 @@ Reference: ``opticrip/README.md`` and ``opticrip/opticrip/engine.py``.
 
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -159,6 +160,16 @@ def log_event(event):
                       f"{event.get('headline')}. {event.get('problem')} {event.get('advice')}")
 
 
+FPS = re.compile(r"\d+(?:\.\d+)?")
+"""ARM stores fps as a plain number, but OpticRip reports '29.97 (30000/1001)'."""
+
+
+def frame_rate(stream) -> str:
+    """The first video stream's frame rate as ARM stores it, or "0.0" when it has none."""
+    match = FPS.search(str(getattr(stream, "fps", "") or ""))
+    return match.group(0) if match else "0.0"
+
+
 def store_tracks(job, disc):
     """Store one Track row per title, using the first video stream's metadata."""
     for title in disc.titles:
@@ -169,7 +180,7 @@ def store_tracks(job, disc):
             title.index,
             int(title.duration),
             stream.aspect if stream else "",
-            (stream.fps if stream else "") or "0.0",
+            frame_rate(stream),
             False,
             SOURCE,
             title.output_name,
