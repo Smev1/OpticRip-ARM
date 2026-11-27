@@ -88,7 +88,8 @@ logs) and the media and music folders are the mounted `data/` directories.
   optical drive (and the matching `/dev/sgN` if you have it). `privileged: true` is required for the container's
   udev.
 - Override `ARM_UID`, `ARM_GID`, `TZ` or `ARM_PORT` in a `.env` file next to the compose file.
-- Update with `git pull && sudo docker compose up -d --build`; follow along with `docker compose logs -f arm`.
+- Update with `./update-and-rebuild.sh`: it pulls `main`, then runs `docker compose up -d --build`, so the image is
+  rebuilt from the new commit. Follow along with `docker compose logs -f arm`.
 
 On top of upstream's `automaticrippingmachine/arm-dependencies:1.8.0` image (which already has `libdvdcss`,
 ffmpeg, HandBrakeCLI and Python 3.10), the fork's `Dockerfile` adds `libaacs0` and `libbdplus0` for Blu-ray
