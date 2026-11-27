@@ -128,7 +128,9 @@
                 e.preventDefault();
                 sendSettings($("#uiSettings"), "/save_ui_settings");
             });
-            $("#settings").submit(function (e) {
+            // Bound to the form, not the #settings tab pane: submit bubbles from every form in the pane,
+            // which would swallow the library upload instead of posting it
+            $("#ripperSettings").submit(function (e) {
                 e.preventDefault();
                 sendSettings($("#ripperSettings"), "/save_settings");
             })
