@@ -105,6 +105,7 @@ class LibraryUploadForm(FlaskForm):
     dvdcss = FileField('libdvdcss')
     aacs = FileField('libaacs')
     bdplus = FileField('libbdplus')
+    keydb = FileField('KEYDB.cfg')
     submit = SubmitField('Upload libraries')
 
 

@@ -17,6 +17,7 @@ Covers
 import platform
 import importlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -61,9 +62,26 @@ LIBRARY_UPLOADS = {
 """Libraries the settings page can upload, keyed by the form field that carries them."""
 
 
+KEYDB_NAME = "KEYDB.cfg"
+"""Name libaacs expects; OpticRip reads <data dir>/aacs/KEYDB.cfg when no key file is configured."""
+
+
 def opticrip_data_dir() -> Path:
     """Where OpticRip looks for uploaded libraries; matches arm.ripper.opticrip.build_engine."""
     return Path(os.environ.get("OPTICRIP_DATA_DIR") or Path.home() / ".opticrip")
+
+
+def stage_keydb(source: Path, data_dir: Path) -> Path:
+    """Copy an uploaded AACS key database to the path OpticRip reads when none is configured."""
+    if source.stat().st_size == 0:
+        raise ValueError("the uploaded KEYDB.cfg is empty")
+    destination = Path(data_dir) / "aacs"
+    destination.mkdir(parents=True, exist_ok=True)
+    target = destination / KEYDB_NAME
+    temporary = target.with_name(target.name + ".part")
+    shutil.copy2(source, temporary)
+    os.replace(temporary, target)
+    return target
 
 
 route_settings = Blueprint('route_settings', __name__,
@@ -266,6 +284,18 @@ def upload_libraries():
                 flash(f"Could not install {kind}: {exc}", "error")
             except OSError as exc:
                 flash(f"Could not install {kind}: {exc}", "error")
+
+        if form.keydb.data and form.keydb.data.filename:
+            selected += 1
+            source = Path(tmp) / KEYDB_NAME
+            form.keydb.data.save(source)
+            try:
+                installed.append(stage_keydb(source, data_dir))
+            except (OSError, ValueError) as exc:
+                flash(f"Could not install KEYDB.cfg: {exc}", "error")
+            else:
+                if str(cfg.arm_config.get('OPTICRIP_AACS_KEYDB') or "").strip():
+                    flash("OPTICRIP_AACS_KEYDB is set in arm.yaml, so that key file is used instead", "warning")
 
     if installed:
         flash("Installed " + ", ".join(str(path) for path in installed), "success")

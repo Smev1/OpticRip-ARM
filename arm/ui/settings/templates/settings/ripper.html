@@ -30,14 +30,16 @@
         <p class="text-muted">
             OpticRip ships no decryption libraries. Upload a copy of libdvdcss (CSS DVDs), libaacs or libbdplus
             (Blu-rays) and it is validated and stored in <code>{{ library_dir }}</code>, where every rip picks it up.
-            AACS Blu-rays also need a KEYDB.cfg with their keys.
+            AACS Blu-rays also need a KEYDB.cfg with their keys; upload it here and it is stored as
+            <code>{{ library_dir }}/aacs/KEYDB.cfg</code>.
         </p>
         <form id="libraryUpload" method="post" action="{{ url_for('route_settings.upload_libraries') }}"
               enctype="multipart/form-data">
             {{ library_form.hidden_tag() }}
             {% for name, field in [('libdvdcss', library_form.dvdcss),
                                    ('libaacs', library_form.aacs),
-                                   ('libbdplus', library_form.bdplus)] %}
+                                   ('libbdplus', library_form.bdplus),
+                                   ('KEYDB.cfg', library_form.keydb)] %}
                 <div class="input-group mb-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">{{ name }}: </span>
