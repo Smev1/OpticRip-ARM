@@ -89,6 +89,8 @@ for conf in $CONFS; do
     # Don't overwrite with defaults during reinstall
     cp --no-clobber "/opt/arm/setup/${conf}" "${thisConf}"
   fi
+  # Root creates the config on first boot; without this the settings page greys out its inputs
+  chown arm:arm "${thisConf}"
 done
 
 ##### abcde config setup
@@ -103,8 +105,8 @@ fi
 if ! [ -f /etc/arm/config/abcde.conf ]; then
   echo "abcde.conf doesnt exist"
   cp /opt/arm/setup/.abcde.conf /etc/arm/config/abcde.conf
-  # chown arm:arm /etc/arm/config/abcde.conf
 fi
+chown arm:arm /etc/arm/config/abcde.conf
 # The system link to the fake default file -not really needed but as a precaution to the -C variable being blank
 if ! [ -h /etc/abcde.conf ]; then
   echo "/etc/abcde.conf link doesnt exist"
