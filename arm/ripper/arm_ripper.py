@@ -60,7 +60,9 @@ def rip_visual_media(have_dupes, job, logfile, protection):
         try:
             opticrip_out_path = opticrip.rip(job)
         except Exception as rip_error:  # noqa: E722
-            raise utils.RipperException("Error while running OpticRip") from rip_error
+            # RipperException is logged without a traceback, so record the real cause here
+            logging.error("OpticRip rip failed", exc_info=True)
+            raise utils.RipperException(f"Error while running OpticRip: {rip_error}") from rip_error
 
         if job.config.NOTIFY_RIP:
             utils.notify(job, constants.NOTIFY_TITLE, f"{job.title} rip complete. Starting transcode. ")

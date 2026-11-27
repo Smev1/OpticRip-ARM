@@ -95,6 +95,7 @@ def rip(job):
         str: path to ripped files.
     """
     logging.info(f"Starting OpticRip rip. Method is {job.config.RIPMETHOD}")
+    mount_disc(job)
     rawpath = setup_rawpath(job)
     progress = ProgressLog(job)
     engine = build_engine(progress)
@@ -122,6 +123,17 @@ def rip(job):
     job.eject()
     logging.info(f"Exiting OpticRip processing with return value of: {rawpath}")
     return rawpath
+
+
+def mount_disc(job):
+    """Mount the disc before ripping.
+
+    OpticRip's Linux backend opens the disc through its mount point, but
+    :func:`arm.ripper.identify.identify` unmounts it once identification is done.
+    """
+    from arm.ripper import identify as identify_module
+    if not identify_module.check_mount(job):
+        logging.warning("OpticRip needs the disc mounted, but ARM could not mount it. The rip will likely fail")
 
 
 def build_engine(progress):
