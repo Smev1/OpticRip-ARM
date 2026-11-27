@@ -183,3 +183,6 @@ removed/*
 /installed
 
 arm.yaml
+
+# Docker Compose runtime data (docker-compose.yml)
+/data/

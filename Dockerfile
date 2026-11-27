@@ -64,6 +64,12 @@ RUN chmod +x /etc/my_init.d/*.sh
 # Final image pushed for use
 FROM base AS automatic-ripping-machine
 
+# OpticRip decrypts with the system libraries. The base image ships libdvdcss;
+# libaacs (AACS Blu-rays) and libbdplus (BD+) are what MakeMKV used to provide.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libaacs0 libbdplus0 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Copy over source code
 COPY . /opt/arm/
 

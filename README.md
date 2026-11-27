@@ -67,23 +67,36 @@ systemd service. The UI is then on `http://<host>:8080/`.
 - For anything other than installing this fork (drives, udev, notifications, transcoding, troubleshooting),
   follow the upstream documentation rather than this file.
 
-## Install with Docker
+## Install with Docker Compose
 
-`Dockerfile` is unchanged: it copies this repo onto upstream's `automaticrippingmachine/arm-dependencies:1.8.0`
-image. There is no published image for this fork, so build it yourself:
+`docker-compose.yml` builds the image from the checkout it sits in, so nothing comes from Docker Hub and there
+is no published image to pull or keep in sync.
 
 ```bash
 git clone https://github.com/Smev1/OpticRip-ARM
 cd OpticRip-ARM
-docker build -t arm-opticrip .
+mkdir -p data/arm data/config data/media data/music
+sudo chown -R 1000:1000 data      # must match ARM_UID:ARM_GID
+sudo docker compose up -d --build
 ```
 
-Run the image with the device, volume and udev flags from the
-[upstream Docker wiki](https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/docker),
-using the tag you just built.
+The UI is on `http://<host>:8080/` (default login `admin` / `password`). The first start writes
+`data/config/arm.yaml` from `setup/arm.yaml`, including the *OpticRip Parameters* block; `/home/arm` (database,
+logs) and the media and music folders are the mounted `data/` directories.
 
-This path is **not verified for the fork**: the base image still contains `makemkvcon` (unused), and it has not
-been checked for Python 3.11+ or for `libaacs`/`libbdplus`. Native install is the tested route.
+- `docker-compose.yml` passes one drive, `/dev/sr0`. Add a `/dev/srN:/dev/srN` line under `devices:` per extra
+  optical drive (and the matching `/dev/sgN` if you have it). `privileged: true` is required for the container's
+  udev.
+- Override `ARM_UID`, `ARM_GID`, `TZ` or `ARM_PORT` in a `.env` file next to the compose file.
+- Update with `git pull && sudo docker compose up -d --build`; follow along with `docker compose logs -f arm`.
+
+On top of upstream's `automaticrippingmachine/arm-dependencies:1.8.0` image (which already has `libdvdcss`,
+ffmpeg, HandBrakeCLI and Python 3.10), the fork's `Dockerfile` adds `libaacs0` and `libbdplus0` for Blu-ray
+decryption. The vendored OpticRip and the adapter tests both pass on Python 3.10, so the image's interpreter is
+sufficient.
+
+**Not verified end to end:** the image has not been built or run from this repo, so treat the compose path as
+untested until `docker compose up` succeeds on a machine with a drive. Native install is the tested route.
 
 ## Verify an install
 
@@ -101,7 +114,8 @@ drive and a disc: try an unencrypted DVD, a CSS DVD, a Blu-ray (with `KEYDB.cfg`
 - OpticRip is beta: the DVD path is the most exercised, encrypted Blu-ray decryption has been staged on one
   retail disc, and Blu-ray backups need `libaacs` and a `KEYDB.cfg`.
 - With `RIPMETHOD: "backup_dvd"`, a Blu-ray takes a whole-disc backup rather than title rips.
-- The Docker image is upstream's, as described above.
+- The compose/build path has not been run in this fork (no image build or real rip yet); only the tests pass.
+- The image still carries upstream's unused `makemkvcon` binary.
 - `arm_wiki/MakeMKV-*.md` was removed with MakeMKV; old `CHANGELOG.md` entries still mention it.
 
 ## License

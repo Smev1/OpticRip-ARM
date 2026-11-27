@@ -1,0 +1,31 @@
+# Builds and runs this fork from the checkout it sits in. No image is pulled from
+# Docker Hub and none is published, so there is no tag to keep in sync.
+#
+#   mkdir -p data/arm data/config data/media data/music
+#   sudo chown -R 1000:1000 data      # must match ARM_UID:ARM_GID below
+#   docker compose up -d --build
+#
+# Settings end up in data/config/arm.yaml (editable by hand or in the web UI).
+# Override ARM_UID, ARM_GID, TZ or ARM_PORT by exporting them or via a .env file.
+services:
+  arm:
+    build: .
+    image: arm-opticrip:local
+    container_name: arm-opticrip
+    restart: unless-stopped
+    # udev inside the container needs the host's device nodes
+    privileged: true
+    ports:
+      - "${ARM_PORT:-8080}:8080"
+    environment:
+      ARM_UID: "${ARM_UID:-1000}"
+      ARM_GID: "${ARM_GID:-1000}"
+      TZ: "${TZ:-Etc/UTC}"
+    devices:
+      # One line per optical drive; add the matching /dev/sg* if you have it (lsscsi -g).
+      - "/dev/sr0:/dev/sr0"
+    volumes:
+      - "./data/arm:/home/arm"
+      - "./data/config:/etc/arm/config"
+      - "./data/media:/home/arm/media"
+      - "./data/music:/home/arm/music"
