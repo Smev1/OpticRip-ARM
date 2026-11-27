@@ -8,7 +8,7 @@ working on machines without the library.
 
 The wrapper deliberately exposes only the small, stable part of the C API:
 ``dvdcss_open``, ``dvdcss_close``, ``dvdcss_seek``, ``dvdcss_read``,
-``dvdcss_title`` and ``dvdcss_error``.  ``dvdcss_read`` is called with
+``dvdcss_is_scrambled`` and ``dvdcss_error``.  ``dvdcss_read`` is called with
 ``DVDCSS_READ_DECRYPT`` only for VOB payload; ISO9660 metadata is read without
 the flag because libdvdcss decrypts every sector of a CSS disc when asked, and
 decrypting the file system would corrupt it.
@@ -177,8 +177,11 @@ def _bind(library) -> None:
         ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
     ]
     library.dvdcss_read.restype = ctypes.c_int
-    library.dvdcss_title.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    library.dvdcss_title.restype = ctypes.c_int
+    # libdvdcss 1.4 no longer exports dvdcss_title and nothing here calls it, so accept
+    # libraries without it instead of rejecting a usable copy.
+    if hasattr(library, "dvdcss_title"):
+        library.dvdcss_title.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        library.dvdcss_title.restype = ctypes.c_int
     library.dvdcss_error.argtypes = [ctypes.c_void_p]
     library.dvdcss_error.restype = ctypes.c_char_p
     library.dvdcss_is_scrambled.argtypes = [ctypes.c_void_p]
