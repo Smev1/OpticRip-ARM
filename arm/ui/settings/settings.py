@@ -18,7 +18,10 @@ import platform
 import importlib
 import re
 import subprocess
+import sys
+import tempfile
 from datetime import datetime
+from pathlib import Path
 import os
 
 import sqlalchemy
@@ -37,9 +40,31 @@ from arm.models.system_info import SystemInfo
 from arm.models.ui_settings import UISettings
 import arm.config.config as cfg
 from arm.ui.settings import DriveUtils as drive_utils
-from arm.ui.forms import SettingsForm, UiSettingsForm, AbcdeForm, SystemInfoDrives
+from arm.ui.forms import SettingsForm, UiSettingsForm, AbcdeForm, SystemInfoDrives, LibraryUploadForm
 from arm.ui.settings.ServerUtil import ServerUtil
 import arm.ripper.utils as ripper_utils
+
+# OpticRip is vendored at the repository root, not installed as a package
+OPTICRIP_PATH = Path(__file__).resolve().parents[3] / "opticrip"
+if str(OPTICRIP_PATH) not in sys.path:
+    sys.path.insert(0, str(OPTICRIP_PATH))
+
+from opticrip import aacs as opticrip_aacs  # noqa: E402
+from opticrip import bdplus as opticrip_bdplus  # noqa: E402
+from opticrip import dvdcss as opticrip_dvdcss  # noqa: E402
+
+LIBRARY_UPLOADS = {
+    'dvdcss': (opticrip_dvdcss.stage_library, opticrip_dvdcss.DvdcssError),
+    'aacs': (opticrip_aacs.stage_library, opticrip_aacs.AacsError),
+    'bdplus': (opticrip_bdplus.stage_library, opticrip_bdplus.BdplusError),
+}
+"""Libraries the settings page can upload, keyed by the form field that carries them."""
+
+
+def opticrip_data_dir() -> Path:
+    """Where OpticRip looks for uploaded libraries; matches arm.ripper.opticrip.build_engine."""
+    return Path(os.environ.get("OPTICRIP_DATA_DIR") or Path.home() / ".opticrip")
+
 
 route_settings = Blueprint('route_settings', __name__,
                            template_folder='templates',
@@ -141,7 +166,9 @@ def settings():
                            form_drive=form_drive,
                            ripper_read_only=is_read_only(cfg.arm_config_path),
                            apprise_read_only=is_read_only(cfg.apprise_config_path),
-                           abcde_read_only=is_read_only(cfg.abcde_config_path))
+                           abcde_read_only=is_read_only(cfg.abcde_config_path),
+                           library_form=LibraryUploadForm(),
+                           library_dir=opticrip_data_dir())
 
 
 def check_hw_transcode_support():
@@ -206,6 +233,45 @@ def save_settings():
             app.logger.error(f"{cfg.arm_config_path} is read-only", exc_info=e)
 
     return {'success': success, 'settings': cfg.arm_config, 'form': 'arm ripper settings'}
+
+
+@route_settings.route('/upload_libraries', methods=['POST'])
+@login_required
+def upload_libraries():
+    """
+    Page - upload_libraries
+    Method - POST
+    Overview - Validate uploaded libdvdcss/libaacs/libbdplus copies and stage them where OpticRip looks
+    """
+    form = LibraryUploadForm()
+    if not form.validate_on_submit():
+        flash("Could not upload the library files", "error")
+        return redirect(url_for(REDIRECT_SETTINGS))
+
+    data_dir = opticrip_data_dir()
+    installed = []
+    selected = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for kind, (install, error) in LIBRARY_UPLOADS.items():
+            upload = getattr(form, kind).data
+            if not upload or not upload.filename:
+                continue
+            selected += 1
+            # OpticRip names the staged copy after the uploaded file, so keep it
+            source = Path(tmp) / Path(upload.filename).name
+            upload.save(source)
+            try:
+                installed.append(install(source, data_dir))
+            except error as exc:
+                flash(f"Could not install {kind}: {exc}", "error")
+            except OSError as exc:
+                flash(f"Could not install {kind}: {exc}", "error")
+
+    if installed:
+        flash("Installed " + ", ".join(str(path) for path in installed), "success")
+    if not selected:
+        flash("Choose at least one library file to upload", "error")
+    return redirect(url_for(REDIRECT_SETTINGS))
 
 
 @route_settings.route('/save_ui_settings', methods=['POST'])

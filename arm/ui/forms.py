@@ -1,7 +1,7 @@
 """Forms used in the arm ui"""
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField, SelectField, \
-    IntegerField, BooleanField, PasswordField, Form, FieldList, FormField, HiddenField
+    IntegerField, BooleanField, PasswordField, Form, FieldList, FormField, HiddenField, FileField
 from wtforms.validators import DataRequired, Optional
 
 
@@ -97,6 +97,15 @@ class AbcdeForm(FlaskForm):
               - /settings"""
     abcdeConfig = StringField('abcdeConfig', validators=[DataRequired()])
     submit = SubmitField('Submit')
+
+
+class LibraryUploadForm(FlaskForm):
+    """Upload OpticRip's decryption libraries, used on pages\n
+          - /settings"""
+    dvdcss = FileField('libdvdcss')
+    aacs = FileField('libaacs')
+    bdplus = FileField('libbdplus')
+    submit = SubmitField('Upload libraries')
 
 
 class SystemInfoDrives(FlaskForm):
