@@ -51,6 +51,12 @@ elif [[ $ARM_GID -eq $DEFAULT_GID ]]; then
 fi
 echo "Adding arm user to 'render' group"
 usermod -a -G render arm
+# libdvdcss opens the raw drive, which may be owned by one of the media groups
+for group in cdrom video; do
+  if getent group "$group" >/dev/null 2>&1; then
+    usermod -a -G "$group" arm
+  fi
+done
 
 ### Setup Files
 chown -R arm:arm /opt/arm

@@ -94,6 +94,18 @@ class TrackMappingTests(unittest.TestCase):
         progress.stage.assert_called_once_with(1, 1, "Saving title 1 of 1")
 
 
+class EventLoggingTests(unittest.TestCase):
+    def test_engine_messages_keep_their_severity(self):
+        with self.assertLogs(level="DEBUG") as logs:
+            opticrip.log_event({"event": "message", "id": 9020, "flags": 16777216,
+                                "text": "Media is copy protected"})
+            opticrip.log_event({"event": "message", "id": 1005, "flags": 0, "text": "started"})
+        self.assertEqual([(record.levelname, record.getMessage()) for record in logs.records], [
+            ("ERROR", "OpticRip: Media is copy protected"),
+            ("INFO", "OpticRip: started"),
+        ])
+
+
 class ProgressLogTests(unittest.TestCase):
     def test_progress_and_stage_lines_match_the_web_ui_grammar(self):
         with tempfile.TemporaryDirectory() as tmp:

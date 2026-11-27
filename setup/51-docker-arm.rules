@@ -1,4 +1,8 @@
 # ID_CDROM_MEDIA_BD = Bluray
 # ID_CDROM_MEDIA_DVD = DVD
 # ID_CDROM_MEDIA_CD = CD
+
+# libdvdcss opens the raw device to decrypt a CSS DVD, so the ripping user has to own it
+KERNEL=="sr[0-9]", SUBSYSTEM=="block", OWNER="arm", GROUP="arm"
+
 KERNEL=="sr[0-9]", ACTION=="change", SUBSYSTEM=="block", ENV{ID_CDROM_MEDIA_STATE}!="blank", RUN+="/sbin/setuser arm /opt/arm/scripts/docker/docker_arm_wrapper.sh %k"

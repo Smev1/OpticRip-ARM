@@ -28,6 +28,7 @@ OPTICRIP_PATH = Path(__file__).resolve().parents[2] / "opticrip"
 if str(OPTICRIP_PATH) not in sys.path:
     sys.path.insert(0, str(OPTICRIP_PATH))
 
+from opticrip import messages  # noqa: E402
 from opticrip.engine import Engine  # noqa: E402
 from opticrip.profiles import builtin_default  # noqa: E402
 from opticrip.robot import NullWriter  # noqa: E402
@@ -154,7 +155,15 @@ def log_event(event):
     """Forward OpticRip's messages and failures into ARM's log."""
     kind = event.get("event")
     if kind == "message":
-        logging.debug(f"OpticRip: {event.get('text')}")
+        # OpticRip explains refusals (copy protection, missing streams) only through these messages
+        flags = int(event.get("flags", 0) or 0)
+        if flags & messages.ERROR:
+            level = logging.ERROR
+        elif flags & (messages.DEBUG | messages.HIDDEN):
+            level = logging.DEBUG
+        else:
+            level = logging.INFO
+        logging.log(level, f"OpticRip: {event.get('text')}")
     elif kind == "failure":
         logging.error(f"OpticRip failed while {event.get('stage')}: "
                       f"{event.get('headline')}. {event.get('problem')} {event.get('advice')}")
