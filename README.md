@@ -88,16 +88,41 @@ logs) and the media and music folders are the mounted `data/` directories.
   optical drive (and the matching `/dev/sgN` if you have it). `privileged: true` is required for the container's
   udev.
 - Override `ARM_UID`, `ARM_GID`, `TZ` or `ARM_PORT` in a `.env` file next to the compose file.
-- Update with `./update-and-rebuild.sh`: it pulls `main`, then runs `docker compose up -d --build`, so the image is
-  rebuilt from the new commit. Follow along with `docker compose logs -f arm`.
+- Update with `./update-and-rebuild.sh` — see [How to update](#how-to-update).
 
 On top of upstream's `automaticrippingmachine/arm-dependencies:1.8.0` image (which already has `libdvdcss`,
 ffmpeg, HandBrakeCLI and Python 3.10), the fork's `Dockerfile` adds `libaacs0` and `libbdplus0` for Blu-ray
 decryption. The vendored OpticRip and the adapter tests both pass on Python 3.10, so the image's interpreter is
 sufficient.
 
-**Not verified end to end:** the image has not been built or run from this repo, so treat the compose path as
-untested until `docker compose up` succeeds on a machine with a drive. Native install is the tested route.
+**Not verified end to end:** the image builds and starts from this repo, but a complete rip through the container
+has not been confirmed here; treat the compose path as untested until `docker compose up` succeeds on a machine
+with a drive. Native install is the tested route.
+
+## How to update
+
+The image is built from this checkout, so `docker compose up --build` on its own just rebuilds whatever commit you
+have. Pull and rebuild in one step:
+
+```bash
+cd OpticRip-ARM
+./update-and-rebuild.sh
+```
+
+`update-and-rebuild.sh` runs `git pull --ff-only` and then `docker compose up -d --build`, using `sudo` for Docker
+when your user cannot reach the daemon. Your `data/` bind mounts — database, logs, `arm.yaml`, media — are not
+touched. If a release changes the database schema, the UI reports it on start and offers the database update
+rather than migrating silently.
+
+By hand, the same thing:
+
+```bash
+git pull
+sudo docker compose up -d --build
+```
+
+The very first time, run `git pull` on its own once to fetch the script. Follow the restart with
+`docker compose logs -f arm`; the UI comes back on `http://<host>:8080/`.
 
 ## Verify an install
 
