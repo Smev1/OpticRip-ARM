@@ -110,6 +110,7 @@ def rip(job):
         job.status = JobState.VIDEO_RIPPING.value
         db.session.commit()
         disc = result.disc
+        select_all_tracks(disc)
         logging.info(f"OpticRip found {disc.title_count} titles on '{disc.label}'")
         utils.database_updater({"no_of_titles": disc.title_count}, job)
         if disc.uhd:
@@ -177,6 +178,26 @@ def frame_rate(stream) -> str:
     """The first video stream's frame rate as ARM stores it, or "0.0" when it has none."""
     match = FPS.search(str(getattr(stream, "fps", "") or ""))
     return match.group(0) if match else "0.0"
+
+
+def select_all_tracks(disc):
+    """Tick every audio, subtitle and video track OpticRip found on each title.
+
+    OpticRip's stock rule (``-sel:all,+sel:(favlang|nolang|single),
+    -sel:(havemulti|havecore)``) expects a preferred language to be configured: with
+    none set it selects nothing, and ``havemulti`` then drops the 5.1 track as well,
+    so a DVD is ripped with no audio at all. ARM keeps every track, like MakeMKV's
+    ``-all``, so tick whatever the title declares. Streams the staged clip does not
+    actually carry are still dropped before the mux.
+    """
+    audio = subtitles = 0
+    for title in disc.titles:
+        for stream in title.streams:
+            stream.selected = True
+        audio += len(title.audio_streams())
+        subtitles += len(title.subtitle_streams())
+    logging.info(f"OpticRip: ripping every track: {audio} audio and {subtitles} subtitle "
+                 f"track(s) across {disc.title_count} title(s)")
 
 
 def store_tracks(job, disc):

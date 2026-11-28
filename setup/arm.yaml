@@ -241,7 +241,7 @@ HANDBRAKE_LOCAL: HandBrakeCLI
 MAINFEATURE: false
 
 # Additional HandBrake arguments for DVDs.
-HB_ARGS_DVD: "--subtitle scan -F"
+HB_ARGS_DVD: "--all-audio --all-subtitles"
 
 # Additional Handbrake arguments for Bluray Discs.
 HB_ARGS_BD: "--subtitle scan -F --subtitle-burned --audio-lang-list eng --all-audio"

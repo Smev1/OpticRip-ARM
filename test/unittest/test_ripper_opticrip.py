@@ -94,6 +94,25 @@ class TrackMappingTests(unittest.TestCase):
         progress.stage.assert_called_once_with(1, 1, "Saving title 1 of 1")
 
 
+class SelectAllTracksTests(unittest.TestCase):
+    def test_every_declared_track_is_ripped(self):
+        video = SimpleNamespace(kind="video", selected=True)
+        audio = SimpleNamespace(kind="audio", selected=False)
+        subtitle = SimpleNamespace(kind="subtitle", selected=False)
+        title = SimpleNamespace(
+            index=0,
+            streams=[video, audio, subtitle],
+            audio_streams=lambda: [audio],
+            subtitle_streams=lambda: [subtitle],
+        )
+        disc = SimpleNamespace(title_count=1, titles=[title])
+        with self.assertLogs(level="INFO") as logs:
+            opticrip.select_all_tracks(disc)
+        self.assertTrue(all(stream.selected for stream in title.streams))
+        self.assertEqual(logs.records[0].getMessage(),
+                         "OpticRip: ripping every track: 1 audio and 1 subtitle track(s) across 1 title(s)")
+
+
 class EventLoggingTests(unittest.TestCase):
     def test_engine_messages_keep_their_severity(self):
         with self.assertLogs(level="DEBUG") as logs:
