@@ -88,6 +88,7 @@ _CATALOGUE: dict[int, MessageDef] = {
     9028: MessageDef(9028, "Writing chapters for %1 chapter(s)"),
     9029: MessageDef(9029, "Removing incomplete output %1"),
     9030: MessageDef(9030, "Enumerating drives"),
+    9031: MessageDef(9031, "Title #%1: skipping %2 disc stream(s) this title does not contain (%3)"),
     # Strings catalogued by the reference but with unknown ids.
     9100: MessageDef(9100, "The volume key is unknown for this disc - video can't be decrypted", ERROR),
     9101: MessageDef(9101, "AACS-protected discs that use SKB are not supported", ERROR),

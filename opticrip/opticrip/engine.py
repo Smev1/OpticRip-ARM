@@ -949,6 +949,14 @@ class Engine:
                 self.emit_progress(int(overall * 65536), 65536,
                                    phase="saving", phase_fraction=fraction,
                                    **fields)
+            # The VTS IFO lists every stream slot the set declares, but a single
+            # title can leave some of them empty; mapping a slot the clip does
+            # not carry aborts ffmpeg ("matches no streams"), so drop those.
+            if title.source == "dvd" and len(inputs) == 1:
+                selected = self._drop_absent_streams(inputs[0], selected, title)
+                if not selected:
+                    self.message(9027, title.index)
+                    return None
             remux(inputs, output, selected, title,
                   chapters=bool(title.chapter_times), compression=compression,
                   on_progress=progress, cancelled=cancel, workdir=destination,
@@ -976,6 +984,57 @@ class Engine:
                 temporary.cleanup()
             if caption_dir is not None:
                 caption_dir.cleanup()
+
+    def _drop_absent_streams(self, first_input: str, selected: list[Stream],
+                             title: Title) -> list[Stream]:
+        """Drop the selected streams the staged clip does not actually carry.
+
+        DVD stream ordinals come from the VTS IFO's attribute tables, which
+        describe the whole set, while ffmpeg only exposes the streams that
+        carry packets in the title being saved.  Mapping a declared-but-empty
+        slot is fatal, so skip it and say which one went missing instead of
+        losing the title.
+        """
+        try:
+            info = ffprobe_json(first_input)
+        except FFmpegError:
+            return selected
+        present: set[tuple[str, int]] = set()
+        counters = {"video": 0, "audio": 0, "subtitle": 0}
+        for entry in info.get("streams", []):
+            kind = entry.get("codec_type")
+            if kind in counters:
+                present.add((kind, counters[kind]))
+                counters[kind] += 1
+        # Same ordinals _mux_args uses for 0:v:N / 0:a:N / 0:s:N.
+        ordinal: dict[int, int] = {}
+        counters = {"video": 0, "audio": 0, "subtitle": 0}
+        for stream in title.streams:
+            if stream.codec_id == "S_CC608/DVD":
+                # Captions live in the MPEG-2 user data, not in this stream.
+                continue
+            ordinal[id(stream)] = counters.get(stream.kind, 0)
+            counters[stream.kind] = counters.get(stream.kind, 0) + 1
+        kept: list[Stream] = []
+        dropped: list[Stream] = []
+        for stream in selected:
+            if stream.codec_id == "S_CC608/DVD":
+                kept.append(stream)
+                continue
+            if (stream.kind, ordinal.get(id(stream), 0)) in present:
+                kept.append(stream)
+            else:
+                dropped.append(stream)
+        if not dropped or not kept:
+            return selected
+        if any(s.kind == "video" for s in selected) and not any(
+                s.kind == "video" for s in kept):
+            # A clip without its video is a broken stage; let ffmpeg say so.
+            return selected
+        names = ", ".join(f"{stream.kind} {ordinal.get(id(stream), 0) + 1}"
+                          for stream in dropped)
+        self.message(9031, title.index, len(dropped), names)
+        return kept
 
     def _map_pids(self, first_input: str, title: Title) -> None:
         try:

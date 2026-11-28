@@ -2,13 +2,15 @@ import io
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from opticrip import drives, registration
 from opticrip.bdmv import BdmvError
 from opticrip.discfs import CssFS, FolderFS
 from opticrip.engine import Engine
-from opticrip.ffmpeg import _progress_seconds, available, ffprobe_json, tool
+from opticrip.ffmpeg import (_progress_seconds, FFmpegError, available,
+                             ffprobe_json, tool)
 from opticrip.model import Disc, Segment, Stream, Title
 from opticrip.profiles import builtin_default
 from opticrip.robot import RobotWriter
@@ -20,6 +22,45 @@ def make_engine(directory: Path):
     settings = Settings(JsonBackend(directory / "settings.json"))
     engine = Engine(RobotWriter(stream), settings, builtin_default())
     return engine, stream, settings
+
+
+class AbsentStreamTests(unittest.TestCase):
+    """A title only carries some of the streams its VTS IFO declares."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.engine, self.stream, self.settings = make_engine(self.dir)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def title(self) -> Title:
+        return Title(index=0, source="dvd", duration=60.0, streams=[
+            Stream(kind="video", index=0, codec="MPEG-2"),
+            Stream(kind="audio", index=1, codec="AC-3"),
+            Stream(kind="audio", index=2, codec="AC-3"),
+            Stream(kind="subtitle", index=3, codec="DVD subtitles"),
+        ])
+
+    def test_streams_the_clip_does_not_carry_are_skipped(self):
+        title = self.title()
+        probe = {"streams": [
+            {"index": 0, "codec_type": "video"},
+            {"index": 1, "codec_type": "audio"},
+            {"index": 2, "codec_type": "subtitle"},
+        ]}
+        with unittest.mock.patch("opticrip.engine.ffprobe_json", return_value=probe):
+            kept = self.engine._drop_absent_streams("title.vob", title.streams, title)
+        self.assertEqual([s.index for s in kept], [0, 1, 3])
+        self.assertIn("MSG:9031", self.stream.getvalue())
+
+    def test_probe_failure_keeps_every_selected_stream(self):
+        title = self.title()
+        with unittest.mock.patch("opticrip.engine.ffprobe_json",
+                                 side_effect=FFmpegError("no ffprobe")):
+            kept = self.engine._drop_absent_streams("title.vob", title.streams, title)
+        self.assertEqual(kept, title.streams)
 
 
 class EngineTests(unittest.TestCase):

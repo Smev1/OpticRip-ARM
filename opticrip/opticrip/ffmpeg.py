@@ -271,7 +271,12 @@ def run_ffmpeg(args: Sequence[str], duration: float = 0.0,
             raw = process.stderr.read()
             text = raw.decode("utf-8", "replace").strip() if raw else ""
             if text:
-                detail = text.splitlines()[-1]
+                lines = text.splitlines()
+                detail = lines[-1]
+                # ffmpeg follows the real error with this hint, which alone
+                # says nothing about which stream or file it could not use.
+                if len(lines) > 1 and detail.startswith("To ignore this"):
+                    detail = f"{lines[-2]} {detail}"
         if code != 0:
             raise FFmpegError(f"ffmpeg exited {code}" + (f": {detail}" if detail else ""))
         return code
